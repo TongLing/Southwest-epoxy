@@ -1,0 +1,62 @@
+<div class="layout">
+  <form id="form" autocomplete="off" data-next-order-number="<%= @next_order_number %>">
+    <label>Order Number <input name="order_number" type="text" placeholder="2026087"></label>
+    <label>Project Status
+      <%= select_tag :project_status, options_for_select(Order::PROJECT_STATUSES, @order_data ? @order_data["project_status"] : "pending"), id: nil %>
+    </label>
+    <div class="row">
+      <label><span>Customer Name <span class="req">*</span></span> <input name="customer_name" type="text"></label>
+      <label><span>Customer Phone <span class="req">*</span></span> <input name="customer_phone" type="tel"></label>
+    </div>
+    <div class="row">
+      <label>Scheduled Date <input name="scheduled_date" type="text" placeholder="mm/dd/yyyy"></label>
+      <label>Scheduled Time
+        <select name="scheduled_time">
+          <option value="">Select time</option>
+          <% (8..17).each do |hour| %>
+            <% [0, 30].each do |minute| %>
+              <% next if hour == 17 && minute == 30 %>
+              <% label_hour = (hour % 12).zero? ? 12 : hour % 12 %>
+              <option value="<%= format("%02d:%02d", hour, minute) %>"><%= format("%02d:%02d", label_hour, minute) %> <%= hour < 12 ? "am" : "pm" %></option>
+            <% end %>
+          <% end %>
+        </select>
+      </label>
+    </div>
+    <label><span>Address <span class="req">*</span></span>
+      <div class="ac"><input name="address" type="text" placeholder="Start typing a US address" autocomplete="off"><div class="ac-list hidden" id="acList"></div></div>
+    </label>
+    <div class="row">
+      <label><span>Garage Size <span class="req">*</span></span>
+        <select name="garage_size">
+          <option>1 Car Garage Epoxy</option>
+          <option selected>2 Car Garage Epoxy</option>
+          <option>3 Car Garage Epoxy</option>
+          <option>Shop Epoxy</option>
+          <option>Commercial Epoxy</option>
+          <option>Industrial Epoxy</option>
+          <option>Sanding Only</option>
+        </select>
+      </label>
+      <label>Square Foot (optional) <input name="square_foot" type="number" min="0" step="any"></label>
+    </div>
+    <label class="check"><input name="require_sanding" type="checkbox"> Require Floor Grinding</label>
+    <label>Photos House (upload) <input name="photos_house" type="file" accept="image/*"></label>
+    <label>Epoxy Color Name
+      <select name="epoxy_color_name"></select>
+    </label>
+    <div class="swatches" id="swatches"></div>
+    <label>Epoxy Color Code <input name="epoxy_color_code" type="text" readonly></label>
+    <label>Estimate Total ($) (optional) <input name="estimate_total" type="number" min="0" step="0.01"></label>
+    <label>Note (optional) <textarea name="text_note" rows="3"></textarea></label>
+    <div class="actions">
+      <button type="button" id="save">Save Order</button>
+      <button type="button" class="sec" id="img">Save as Image</button>
+    </div>
+  </form>
+  <div class="preview-wrap"><div id="preview"></div></div>
+</div>
+
+<% if @order_data %>
+  <script type="application/json" id="order-data"><%= json_escape(@order_data.to_json).html_safe %></script>
+<% end %>

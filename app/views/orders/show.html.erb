@@ -1,0 +1,27 @@
+<p><%= link_to "← All orders", orders_path %></p>
+
+<div class="list">
+  <div class="item">
+    <b>Order #<%= @order.order_number %></b>
+    <%= form_with url: order_path(@order.order_number), method: :patch, class: "status-form" do %>
+      <%= label_tag :project_status, "Project Status" %>
+      <%= select_tag :project_status, options_for_select(Order::PROJECT_STATUSES, @order.project_status) %>
+    <% end %>
+    <div class="actions">
+      <% if @order.open_for_registration? %>
+        <button type="button" class="primary" data-register="<%= @order.order_number %>">Register for job</button>
+      <% end %>
+      <button type="button" id="ovImg">Save as Image</button>
+      <%= link_to "Edit", edit_order_path(@order.order_number), class: "btn sec" %>
+    </div>
+  </div>
+  <% if @order.crew.any? %>
+    <div class="item">
+      <span>Registered for the job: <%= @order.crew.map { |name, phone| "#{name} #{format_phone(phone)}" }.join(", ") %></span>
+    </div>
+  <% end %>
+</div>
+<div class="preview-wrap"><div id="viewCard"></div></div>
+<%= render "register_dialog" %>
+
+<script type="application/json" id="order-data"><%= json_escape(@order_data.to_json).html_safe %></script>

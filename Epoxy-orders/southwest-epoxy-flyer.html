@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Southwest Epoxy - Flooring Supplies</title>
+<style>
+  @page { size: letter portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #e7e9eb; font-family: Arial, Helvetica, sans-serif; color: #172126; }
+  .page { width: 8.5in; min-height: 11in; margin: auto; background: white; overflow: hidden; }
+  main { padding: .22in .35in 0; }
+  .section { margin-bottom: .12in; }
+  .section-title { display: flex; align-items: baseline; gap: .1in; border-bottom: 1.5pt solid #dfe5e6; margin-bottom: .07in; padding-bottom: .04in; }
+  .section-title h2 { font-size: 12pt; letter-spacing: .5pt; margin: 0; text-transform: uppercase; }
+  .section-title .note { color: #466068; font-size: 9pt; font-weight: bold; }
+  .cards { display: grid; gap: .09in; }
+  .cards.two { grid-template-columns: repeat(2, 1fr); }
+  .cards.three { grid-template-columns: repeat(3, 1fr); }
+  .product { background: #f3f6f5; border: 1px solid #e0e9e7; border-radius: 6px; height: 1.65in; display: flex; align-items: center; padding: .07in .1in; gap: .12in; }
+  .product img { flex: 0 0 1.65in; width: 1.65in; height: 1.48in; object-fit: contain; border-radius: 4px; background: white; }
+  .product h3 { margin: 0 0 .04in; font-size: 10.1pt; line-height: 1.12; }
+  .product p { margin: 0; font-size: 8.2pt; line-height: 1.18; color: #4a5b60; }
+  .price { color: #a25a0a; font-weight: 900; font-size: 22pt; line-height: 1.1; margin-top: .04in; }
+  .price small { font-size: 9pt; font-weight: bold; }
+  .swatch-row { display: flex; gap: .06in; margin-top: .035in; }
+  .swatch-row span { display: flex; align-items: center; gap: 3px; font-size: 7pt; }
+  .dot { width: .13in; height: .13in; border: 1px solid #aeb8b6; border-radius: 50%; display: inline-block; }
+  .flake-heading { justify-content: space-between; }
+  .flake-heading .note { color: #a25a0a; font-size: 15pt; font-weight: 900; }
+  .flakes { display: grid; grid-template-columns: repeat(6, 1fr); gap: .07in; }
+  .flake { text-align: center; min-width: 0; }
+  .flake img { display: block; width: 100%; height: .90in; object-fit: cover; border-radius: 4px; border: 1px solid #d6dcda; }
+  .flake strong { display: block; margin-top: .025in; font-size: 8pt; line-height: 1.04; }
+  .flake small { display: block; color: #637277; font-size: 7pt; line-height: 1.05; }
+  .three .product { height: 1.60in; padding: .06in; gap: .07in; }
+  .three .product img { flex-basis: 1.12in; width: 1.12in; height: 1.43in; }
+  .three .product h3 { font-size: 9.2pt; }
+  footer { margin: .02in .35in .17in; background: #142a33; border-radius: 6px; color: white; padding: .12in .18in; display: flex; justify-content: space-between; align-items: center; }
+  footer strong { display: block; font-size: 16pt; line-height: 1.1; }
+  footer p { margin: .025in 0 0; font-size: 8.5pt; }
+  .company { color: #f3bb55; font-size: 9pt; font-weight: bold; letter-spacing: .5pt; margin-bottom: .04in; }
+  .delivery { text-align: right; color: #f3bb55; font-size: 11pt; font-weight: bold; line-height: 1.2; }
+  @media print { html, body { background: white; } .page { margin: 0; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <section class="section">
+      <div class="section-title"><h2>01 &nbsp; Epoxy</h2></div>
+      <div class="cards two">
+        <article class="product"><img src="Products/Epoxy%20.jpg" alt="Epoxy kit"><div><h3>Epoxy</h3><p>3 gallon kit</p><div class="price">$150</div></div></article>
+        <article class="product"><img src="Products/Color%20past.jpg" alt="Epoxy color paste"><div><h3>Epoxy Color Paste</h3><div class="swatch-row"><span><i class="dot" style="background:white"></i>White</span><span><i class="dot" style="background:#888"></i>Gray</span><span><i class="dot" style="background:#202020"></i>Black</span><span><i class="dot" style="background:#d4c3a2"></i>Beige</span></div><div class="price">$20</div></div></article>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-title flake-heading"><h2>02 &nbsp; Decorative Flakes</h2><span class="note">$80 / 20 lb &nbsp; &bull; &nbsp; $135 / 40 lb</span></div>
+      <div class="flakes">
+        <div class="flake"><img src="colors/flake/F9202_CARBON_1.4.avif" alt="Carbon flake"><strong>CARBON</strong><small>F9202</small></div>
+        <div class="flake"><img src="colors/flake/F9309_BASALT_1.4.avif" alt="Basalt flake"><strong>BASALT</strong><small>F9309</small></div>
+        <div class="flake"><img src="colors/flake/FB-257_TALON_1.4.avif" alt="Talon flake"><strong>TALON</strong><small>FB-257</small></div>
+        <div class="flake"><img src="colors/flake/FB-310-orbit.avif" alt="Orbit flake"><strong>ORBIT</strong><small>FB-310</small></div>
+        <div class="flake"><img src="colors/flake/FB-411_DOMINO_1.4.avif" alt="Domino flake"><strong>DOMINO</strong><small>FB-411</small></div>
+        <div class="flake"><img src="colors/flake/FB-421-shoreline.avif" alt="Shoreline flake"><strong>SHORELINE</strong><small>FB-421</small></div>
+        <div class="flake"><img src="colors/flake/FB-504_SAFARI_1.4.avif" alt="Safari flake"><strong>SAFARI</strong><small>FB-504</small></div>
+        <div class="flake"><img src="colors/flake/FB-517-outback.avif" alt="Outback flake"><strong>OUTBACK</strong><small>FB-517</small></div>
+        <div class="flake"><img src="colors/flake/FB-715_NIGHTFALL_1.4.avif" alt="Nightfall flake"><strong>NIGHTFALL</strong><small>FB-715</small></div>
+        <div class="flake"><img src="colors/flake/FB-807_TIDALWAVE_1.4.avif" alt="Tidalwave flake"><strong>TIDALWAVE</strong><small>FB-807</small></div>
+        <div class="flake"><img src="colors/flake/FB-908-stargazer.avif" alt="Stargazer flake"><strong>STARGAZER</strong><small>FB-908</small></div>
+        <div class="flake"><img src="colors/flake/FB-915-raven.avif" alt="Raven flake"><strong>RAVEN</strong><small>FB-915</small></div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-title"><h2>03 &nbsp; Top Coat</h2></div>
+      <div class="cards two">
+        <article class="product"><img src="Products/Polyaspartic.jpg" alt="Polyaspartic"><div><h3>Polyaspartic</h3><p>2 gallon kit</p><div class="price">$180</div></div></article>
+        <article class="product"><img src="Products/Top%20coat.avif" alt="Rust-Oleum top coat"><div><h3>Rust-Oleum Top Coat</h3><p>1 gallon</p><div class="price">$40</div></div></article>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-title"><h2>04 &nbsp; Tools &amp; Additives</h2></div>
+      <div class="cards three">
+        <article class="product"><img src="Products/wooster-paint-roller-covers-00r2320180-64_1000.avif" alt="Wooster epoxy roller"><div><h3>Wooster Epoxy Glide Roll</h3><div class="price">$12 <small>each</small></div></div></article>
+        <article class="product"><img src="Products/unbranded%20roller.avif" alt="18 inch roller"><div><h3>18 Inch Roller</h3><p>3/8 inch nap</p><div class="price">$8 <small>each</small></div></div></article>
+        <article class="product"><img src="Products/epoxy-accelerator__27299.webp" alt="Epoxy accelerator"><div><h3>Epoxy Accelerator</h3><p>8 oz &bull; for 3 gallon kit</p><div class="price">$12 <small>each</small></div></div></article>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div><div class="company">SOUTHWEST EPOXY</div><strong>Call / Text 713-929-6164</strong><p>Order for pick up or delivery</p></div>
+    <div class="delivery">FREE DELIVERY<br>on orders of $1,000+</div>
+  </footer>
+</div>
+</body>
+</html>

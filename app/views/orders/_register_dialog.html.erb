@@ -1,0 +1,14 @@
+<dialog id="registerDialog" data-crew-size="<%= Order::CREW_SIZE %>">
+  <form id="registerForm" autocomplete="off">
+    <div id="registerFields">
+      <label>Who is registering for the job? <input name="assign_to_name" type="text" maxlength="100" required></label>
+      <label>Phone number <input name="assign_to_phone_number" type="tel" maxlength="32" placeholder="(xxx)-xxx-xxxx" pattern="\(\d{3}\)-\d{3}-\d{4}" title="Enter a 10-digit phone number" required></label>
+    </div>
+    <small id="registerNotes"></small>
+    <small id="registerError" class="req" role="alert"></small>
+    <div class="actions">
+      <button type="submit" class="primary">Register</button>
+      <button type="button" class="sec" id="registerClose">Close</button>
+    </div>
+  </form>
+</dialog>

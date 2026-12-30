@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Southwest Epoxy Orders</title>
+  <meta name="geoapify-key" content="<%= ENV.fetch("GEOAPIFY_API_KEY", "") %>">
+  <% asset_version = ->(path) { "#{path}?v=#{File.mtime(Rails.public_path.join(path.delete_prefix("/"))).to_i}" } %>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+  <link rel="stylesheet" href="<%= asset_version.call("/epoxy/order.css") %>">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js" defer></script>
+  <script src="<%= asset_version.call("/epoxy/order.js") %>" defer></script>
+</head>
+<body data-page="<%= controller.action_name %>">
+<nav>
+  <%= link_to "Create Order", create_order_path, class: ("active" if %w[new edit].include?(controller.action_name)) %>
+  <%= link_to "Search Order", search_orders_path, class: ("active" if controller.action_name == "search") %>
+  <%= link_to "All Orders", orders_path, class: ("active" if %w[index show].include?(controller.action_name)) %>
+</nav>
+
+<%= yield %>
+
+<div id="zoom"></div>
+</body>
+</html>
