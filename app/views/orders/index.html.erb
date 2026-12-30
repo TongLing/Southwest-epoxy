@@ -1,0 +1,23 @@
+<div class="list">
+  <% if @orders.empty? %>
+    <div class="item">No orders scheduled in 2027.</div>
+  <% end %>
+  <%= render partial: "order", collection: @orders %>
+
+  <% if @past_orders %>
+    <h2 id="past">Past orders</h2>
+    <% if @past_orders.empty? %>
+      <div class="item">No past orders.</div>
+    <% end %>
+    <%= render partial: "order", collection: @past_orders %>
+  <% end %>
+
+  <div class="actions more">
+    <% if @past_orders %>
+      <%= link_to "Hide past orders", orders_path, class: "btn sec" %>
+    <% else %>
+      <%= link_to "Show past orders", orders_path(past: 1, anchor: "past"), class: "btn sec" %>
+    <% end %>
+  </div>
+</div>
+<%= render "register_dialog" %>
