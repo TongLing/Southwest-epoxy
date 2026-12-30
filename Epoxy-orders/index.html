@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Southwest Epoxy Orders</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; background: #eee; color: #111; }
+  nav { background: #111; padding: 10px 16px; display: flex; gap: 8px; }
+  nav a { background: #333; color: #fff; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 13.33px; }
+  nav a.active { background: #fff; color: #111; }
+  .layout { display: grid; grid-template-columns: 380px 1fr; gap: 16px; padding: 16px; align-items: start; }
+  form { background: #fff; padding: 16px; border-radius: 10px; display: grid; gap: 10px; }
+  label { font-size: 12px; font-weight: 600; color: #444; display: grid; gap: 3px; }
+  input, select { padding: 7px; font-size: 14px; border: 1px solid #bbb; border-radius: 5px; }
+  label.check { display: flex; align-items: center; gap: 8px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .actions button, .list button { padding: 9px 14px; border: 0; border-radius: 6px; background: #111; color: #fff; cursor: pointer; }
+  .actions button.sec, .list button.sec { background: #666; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, 56px); gap: 6px; }
+  .swatches img { width: 56px; height: 56px; object-fit: cover; border: 3px solid transparent; border-radius: 6px; cursor: pointer; }
+  .swatches img.sel { border-color: #0a7; }
+  .preview-wrap { display: flex; justify-content: center; }
+
+  /* Order card */
+  .card { width: 100%; max-width: 560px; background: #fff; border: 3px solid #111; border-radius: 22px; padding: 22px; aspect-ratio: 3/4; display: flex; flex-direction: column; }
+  .card h1 { font: 900 44px/1 Impact, "Arial Narrow Bold", sans-serif; letter-spacing: 1px; margin: 0; text-transform: uppercase; }
+  .card .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+  .card .num { font-weight: 800; font-size: 22px; }
+  .card .sub { color: #444; font-weight: 700; margin: 8px 0 14px; }
+  .info { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .box { border: 2px solid #111; border-radius: 12px; padding: 12px; background: #fafafa; font-weight: 700; font-size: 18px; }
+  .box hr { border: 0; border-top: 4px solid #d0d0d4; margin: 8px 0; }
+  .box small { display: block; color: #555; font-size: 11px; text-transform: uppercase; }
+  #zoom { position: fixed; z-index: 50; width: 320px; height: 320px; border-radius: 12px; border: 3px solid #fff; box-shadow: 0 10px 30px rgba(0,0,0,.4); background: #ddd center/cover no-repeat; opacity: 0; transform: scale(.92); pointer-events: none; transition: opacity .25s ease, transform .25s ease; }
+  #zoom.show { opacity: 1; transform: scale(1); }
+  .photo.gray { filter: grayscale(1); }
+  .photo { margin-top: 14px; width: 100%; flex: 1 1 0; min-height: 0; background: #ddd center/cover no-repeat; display: grid; place-items: center; color: #777; }
+  .color { margin-top: 14px; background: #000; border-radius: 10px; overflow: hidden; color: #fff; }
+  .color .img { width: 100%; aspect-ratio: 3/1; background: #333 center/cover no-repeat; }
+  .color .bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; }
+  .color .name { font: 900 34px/1 Impact, "Arial Narrow Bold", sans-serif; text-transform: uppercase; }
+  .color .code { font-weight: 700; font-size: 18px; }
+  .badge { border: 2px solid #fff; border-radius: 8px; padding: 6px 14px; font-weight: 700; text-transform: uppercase; font-size: 14px; }
+  .req { color: #b00020; }
+  .ac { position: relative; display: grid; }
+  .ac-list { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; background: #fff; border: 1px solid #bbb; border-radius: 5px; box-shadow: 0 4px 12px rgba(0,0,0,.15); max-height: 220px; overflow: auto; }
+  .ac-list div { padding: 8px; font-size: 13px; font-weight: 400; color: #111; cursor: pointer; }
+  .ac-list div:hover, .ac-list div.on { background: #eef3ff; }
+  .ph { color: #b00020; font-weight: 600; }
+  .badge.tbd { border-color: #f5a623; color: #f5a623; }
+
+  #searchView { display: flex; justify-content: center; padding: 18vh 16px 0; }
+  .sbox { width: min(560px, 100%); text-align: center; }
+  .sbox h2 { margin: 0 0 14px; }
+  .sbox input { width: 100%; font-size: 18px; padding: 14px 16px; border-radius: 28px; border: 1px solid #bbb; box-sizing: border-box; }
+  .sres { margin-top: 8px; background: #fff; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); text-align: left; overflow: hidden; }
+  .sres div { padding: 10px 16px; cursor: pointer; border-bottom: 1px solid #eee; }
+  .sres div:hover { background: #eef3ff; }
+  .sres small { display: block; color: #666; }
+  .hidden, #searchView.hidden { display: none; }
+  .list { padding: 16px; display: grid; gap: 10px; max-width: 1100px; margin: auto; }
+  .item { background: #fff; padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .item span { font-size: 13px; color: #555; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  @media print {
+    nav, form, .list, .noprint { display: none !important; }
+    @page { size: letter portrait; margin: 0.5in; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; } .layout { display: block; padding: 0; }
+    .preview-wrap { display: block; }
+    /* 7.5in x 10in printable area: 560px card scaled to 720px width */
+    .card { transform: scale(1.2857); transform-origin: top left; max-width: 560px; width: 560px; margin-bottom: 2.3in; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <a id="tabCreate" href="/create" data-link>Create Order</a>
+  <a id="tabSearch" href="/search" data-link>Search Order</a>
+  <a id="tabView" href="/orders" data-link>All Orders</a>
+</nav>
+
+<div id="createView" class="layout">
+  <form id="form" autocomplete="off">
+    <label>Order Number <input name="order_number" type="text" placeholder="2026087"></label>
+    <div class="row">
+      <label><span>Customer Name <span class="req">*</span></span> <input name="customer_name" type="text"></label>
+      <label><span>Customer Phone <span class="req">*</span></span> <input name="customer_phone" type="tel"></label>
+    </div>
+    <div class="row">
+      <label>Scheduled Date <input name="scheduled_date" type="text" placeholder="mm/dd/yyyy"></label>
+      <label>Scheduled Time
+        <select name="scheduled_time">
+          <option value="">Select time</option>
+          <option value="08:00">08:00 am</option>
+          <option value="08:30">08:30 am</option>
+          <option value="09:00">09:00 am</option>
+          <option value="09:30">09:30 am</option>
+          <option value="10:00">10:00 am</option>
+          <option value="10:30">10:30 am</option>
+          <option value="11:00">11:00 am</option>
+          <option value="11:30">11:30 am</option>
+          <option value="12:00">12:00 pm</option>
+          <option value="12:30">12:30 pm</option>
+          <option value="13:00">01:00 pm</option>
+          <option value="13:30">01:30 pm</option>
+          <option value="14:00">02:00 pm</option>
+          <option value="14:30">02:30 pm</option>
+          <option value="15:00">03:00 pm</option>
+          <option value="15:30">03:30 pm</option>
+          <option value="16:00">04:00 pm</option>
+          <option value="16:30">04:30 pm</option>
+          <option value="17:00">05:00 pm</option>
+        </select>
+      </label>
+    </div>
+    <label><span>Address <span class="req">*</span></span>
+      <div class="ac"><input name="address" type="text" placeholder="Start typing a US address" autocomplete="off"><div class="ac-list hidden" id="acList"></div></div>
+    </label>
+    <div class="row">
+      <label><span>Garage Size <span class="req">*</span></span>
+        <select name="garage_size">
+          <option>1 Car Garage Epoxy</option>
+          <option selected>2 Car Garage Epoxy</option>
+          <option>3 Car Garage Epoxy</option>
+          <option>Shop Epoxy</option>
+          <option>Commercial Epoxy</option>
+          <option>Industrial Epoxy</option>
+          <option>Sanding Only</option>
+        </select>
+      </label>
+      <label>Square Foot (optional) <input name="square_foot" type="number" min="0" step="any"></label>
+    </div>
+    <label class="check"><input name="require_sanding" type="checkbox"> Require Floor Grinding</label>
+    <label>Photos House (upload) <input name="photos_house" type="file" accept="image/*"></label>
+    <label>Epoxy Color Name
+      <select name="epoxy_color_name"></select>
+    </label>
+    <div class="swatches" id="swatches"></div>
+    <label>Epoxy Color Code <input name="epoxy_color_code" type="text" readonly></label>
+    <div class="actions">
+      <button type="button" id="save">Save Order</button>
+      <button type="button" class="sec" id="img">Save as Image</button>
+    </div>
+  </form>
+  <div class="preview-wrap"><div id="preview"></div></div>
+</div>
+
+<div id="searchView" class="hidden">
+  <div class="sbox"><h2>Search Order by House Address</h2>
+    <input id="sInput" type="text" placeholder="Type an house address..." autocomplete="off">
+    <div class="sres hidden" id="sRes"></div></div>
+</div>
+<div id="listView" class="hidden">
+  <div class="list" id="list"></div>
+</div>
+<div id="orderView" class="hidden">
+  <div class="list"><div class="item"><b id="ovTitle"></b><div class="actions"><button id="ovImg">Save as Image</button><button class="sec" id="ovEdit">Edit</button></div></div></div>
+  <div class="layout" style="display:block"><div class="preview-wrap"><div id="viewCard"></div></div></div>
+</div>
+
+<div id="zoom"></div>
+<script>
+// Stock colors from ./colors (browsers cannot list folders from file://, so keep this in sync).
+const COLORS = [
+  ["colors/flake/F9202_CARBON_1.4.avif"],
+  ["colors/flake/F9309_BASALT_1.4.avif"],
+  ["colors/flake/FB-257_TALON_1.4.avif"],
+  ["colors/flake/FB-310-orbit.avif"],
+  ["colors/flake/FB-411_DOMINO_1.4.avif"],
+  ["colors/flake/FB-421-shoreline.avif"],
+  ["colors/flake/FB-504_SAFARI_1.4.avif"],
+  ["colors/flake/FB-517-outback.avif"],
+  ["colors/flake/FB-715_NIGHTFALL_1.4.avif"],
+  ["colors/flake/FB-807_TIDALWAVE_1.4.avif"],
+  ["colors/flake/FB-908-stargazer.avif"],
+  ["colors/flake/FB-915-raven.avif"],
+  ["colors/metallic/silver_pearl.webp"],
+  ["colors/flake/tbd.jpeg"],
+  ["colors/concrete-grinding.jpeg"],
+].map(([path]) => {
+  const base = path.split("/").pop().replace(/\.[^.]+$/, "").replace(/_1\.4$/, "");
+  const parts = base.split(/_|-(?=[a-z])/i);           // F9202_CARBON, FB-310-orbit, silver_pearl
+  let code = "", name = "";
+  if (base === "tbd") { name = "TBD"; }
+  else if (/^F/i.test(base)) { code = parts[0]; name = parts.slice(1).join(" "); }
+  else { name = base.replace(/[_-]/g, " "); }
+  return { path, code: code.toUpperCase(), name: name.toUpperCase() };
+});
+
+const $ = s => document.querySelector(s);
+const form = $("#form");
+let housePhoto = "";       // data URL
+let currentId = null;
+
+// Color selector + swatches
+const sel = form.epoxy_color_name;
+const DEFAULT_HOUSE = "house-elevation.webp";
+const TBD_INDEX = COLORS.findIndex(c => c.name === "TBD");
+COLORS.forEach((c, i) => sel.add(new Option(c.name + (c.code ? " (" + c.code + ")" : ""), i, i === TBD_INDEX, i === TBD_INDEX)));
+COLORS.forEach((c, i) => {
+  const im = document.createElement("img");
+  im.src = c.path; im.title = c.name; im.onclick = () => { sel.value = i; update(); };
+  im.dataset.i = i; $("#swatches").append(im);
+  im.onmouseenter = () => {
+    const r = im.getBoundingClientRect(), z = $("#zoom");
+    z.style.backgroundImage = `url('${c.path}')`;
+    z.style.left = Math.min(r.right + 10, innerWidth - 330) + "px";
+    z.style.top = Math.max(10, Math.min(r.top + r.height / 2 - 160, innerHeight - 330)) + "px";
+    z.classList.add("show");
+  };
+  im.onmouseleave = () => $("#zoom").classList.remove("show");
+});
+
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function formatDate(s) {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s.trim());
+  if (!m) return s;
+  const d = new Date(+m[3], m[1] - 1, +m[2]);
+  if (d.getMonth() !== m[1] - 1) return s;
+  return s + " " + d.toLocaleDateString("en-US", { weekday: "long" });
+}
+function formatTime(s) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(s.trim());
+  if (!m || +m[1] > 23 || +m[2] > 59) return s;
+  const h = +m[1];
+  return `${(h % 12) || 12}:${m[2]} ${h < 12 ? "AM" : "PM"}`;
+}
+
+function getData() {
+  const c = COLORS[form.epoxy_color_name.value] || COLORS[TBD_INDEX];
+  return {
+    id: currentId,
+    order_number: form.order_number.value,
+    customer_name: form.customer_name.value,
+    customer_phone: form.customer_phone.value,
+    scheduled_date: form.scheduled_date.value,
+    scheduled_time: form.scheduled_time.value,
+    address: form.address.value,
+    garage_size: form.garage_size.value,
+    square_foot: form.square_foot.value,
+    require_sanding: form.require_sanding.checked,
+    photos_house: housePhoto,
+    epoxy_color_index: +form.epoxy_color_name.value,
+    epoxy_color_name: c.name,
+    epoxy_color_code: form.epoxy_color_code.value,
+    epoxy_color_status: c.name === "TBD" ? "tbd" : "confirmed",
+  };
+}
+
+const ph = (v, name) => v ? esc(v) : `<span class="ph">[${name}]</span>`;
+const whenParts = d => [d.scheduled_date ? formatDate(d.scheduled_date) : "", d.scheduled_time ? formatTime(d.scheduled_time) : ""];
+
+function cardHTML(d) {
+  const c = COLORS[d.epoxy_color_index] || COLORS[TBD_INDEX];
+  const [wd, wt] = whenParts(d);
+  return `<div class="card">
+    <div class="head"><h1>Southwest Epoxy</h1><div class="num">#${ph(d.order_number, "order_number")}</div></div>
+    <div class="sub">Field Work Order &amp; Site Confirmation</div>
+    <div class="info">
+      <div class="box">${ph(d.customer_name, "customer_name")}<br>${ph(d.customer_phone, "customer_phone")}
+        <hr>${ph(wd, "scheduled_date")}, ${ph(wt, "scheduled_time")}</div>
+      <div class="box">${ph(d.address, "address")}
+        <hr>${esc(d.garage_size)}<br>${d.square_foot ? esc(d.square_foot) + " Sq. ft<br>" : ""}Floor Grinding: ${d.require_sanding ? "YES" : "NO"}</div>
+    </div>
+    <div class="photo${d.photos_house ? "" : " gray"}" style="background-image:url('${d.photos_house || DEFAULT_HOUSE}')"></div>
+    <div class="color">
+      <div class="img" style="background-image:url('${c.path}')"></div>
+      <div class="bar">
+        <div><div class="name">${esc(d.epoxy_color_name)}</div><div class="code">${esc(d.epoxy_color_code)}</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function update() {
+  const c = COLORS[sel.value];
+  form.epoxy_color_code.value = c.code;
+  document.querySelectorAll("#swatches img").forEach(i => i.classList.toggle("sel", i.dataset.i === sel.value));
+  $("#preview").innerHTML = cardHTML(getData());
+}
+
+// High-resolution image export (canvas, 1200px wide; 2x pixel ratio => 2400px)
+const loadImg = src => new Promise((res, rej) => {
+  if (!src) return res(null);
+  const im = new Image();
+  im.onload = () => res(im); im.onerror = () => rej(new Error("image load failed: " + src));
+  im.src = src;
+});
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function cover(ctx, im, x, y, w, h) {
+  const s = Math.max(w / im.width, h / im.height), sw = w / s, sh = h / s;
+  ctx.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h);
+}
+// Draws lines of [{t, ph}] segments with wrapping; returns y after last line.
+function textBlock(ctx, segs, x, y, maxW, lh) {
+  let line = [], w = 0;
+  const flush = () => { let cx = x; for (const g of line) { ctx.fillStyle = g.ph ? "#b00020" : "#111"; ctx.fillText(g.t, cx, y); cx += ctx.measureText(g.t).width; } y += lh; line = []; w = 0; };
+  for (const sg of segs) {
+    if (sg.br) { flush(); continue; }
+    for (const word of sg.t.split(/(?<= )/)) {
+      const ww = ctx.measureText(word).width;
+      if (w + ww > maxW && line.length) flush();
+      line.push({ t: word, ph: sg.ph }); w += ww;
+    }
+  }
+  flush();
+  return y;
+}
+async function renderImage(d) {
+  const W = 1200, P = 50, G = 30, SCALE = 2;
+  const c = COLORS[d.epoxy_color_index] || COLORS[TBD_INDEX];
+  const [house, flake] = await Promise.all([loadImg(d.photos_house || DEFAULT_HOUSE), loadImg(c.path)]);
+  const PH_H = 400, CI_H = 280, BAR = 150, boxH = 390;
+  const H = 1600; // 3:4 = letter minus 0.5in margins (7.5 x 10 in)
+  const cv = document.createElement("canvas");
+  cv.width = W * SCALE; cv.height = H * SCALE;
+  const ctx = cv.getContext("2d");
+  ctx.scale(SCALE, SCALE);
+  const F = "'Helvetica Neue', Arial, sans-serif", HF = "Impact, 'Arial Narrow Bold', sans-serif";
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+  ctx.lineWidth = 6; ctx.strokeStyle = "#111"; rr(ctx, 6, 6, W - 12, H - 12, 44); ctx.stroke();
+  ctx.textBaseline = "alphabetic";
+  ctx.font = `900 110px ${HF}`; ctx.fillStyle = "#111"; ctx.fillText("SOUTHWEST EPOXY", P, 150);
+  ctx.font = `800 44px ${F}`;
+  const numT = d.order_number ? "#" + d.order_number : "#[order_number]";
+  ctx.fillStyle = d.order_number ? "#111" : "#b00020"; ctx.textAlign = "right"; ctx.fillText(numT, W - P, 215); ctx.textAlign = "left";
+  ctx.font = `700 40px ${F}`; ctx.fillStyle = "#444"; ctx.fillText("Field Work Order & Site Confirmation", P, 215);
+
+  const bw = (W - 2 * P - G) / 2, by = 260;
+  [P, P + bw + G].forEach(x => { ctx.fillStyle = "#fafafa"; rr(ctx, x, by, bw, boxH, 24); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = "#111"; rr(ctx, x, by, bw, boxH, 24); ctx.stroke(); });
+  const [wd, wt] = whenParts(d), seg = (v, n) => ({ t: v ? String(v) : `[${n}]`, ph: !v });
+  const rule = (x, y) => { ctx.fillStyle = "#d0d0d4"; ctx.fillRect(x + 28, y, bw - 56, 8); };
+  ctx.font = `700 46px ${F}`;
+  textBlock(ctx, [seg(d.customer_name, "customer_name"), { br: 1 }, seg(d.customer_phone, "customer_phone")], P + 30, by + 70, bw - 60, 64);
+  rule(P, by + 175);
+  textBlock(ctx, [{ t: (wd || "[scheduled_date]") + ", ", ph: !wd }, seg(wt, "scheduled_time")], P + 30, by + 245, bw - 60, 58);
+  const x2 = P + bw + G;
+  ctx.font = `700 40px ${F}`;
+  textBlock(ctx, [seg(d.address, "address")], x2 + 30, by + 60, bw - 60, 50);
+  rule(x2, by + 175);
+  ctx.font = `700 42px ${F}`;
+  textBlock(ctx, [{ t: d.garage_size }, { br: 1 }, ...(d.square_foot ? [{ t: d.square_foot + " Sq. ft" }, { br: 1 }] : []), { t: "Floor Grinding: " + (d.require_sanding ? "YES" : "NO") }], x2 + 30, by + 235, bw - 60, 56);
+
+  let y = by + boxH + 40;
+  ctx.fillStyle = "#ddd"; ctx.fillRect(P, y, W - 2 * P, PH_H);
+  if (house) { if (!d.photos_house) ctx.filter = "grayscale(1)"; cover(ctx, house, P, y, W - 2 * P, PH_H); ctx.filter = "none"; }
+  y += PH_H + 30;
+  ctx.save(); rr(ctx, P, y, W - 2 * P, CI_H + BAR, 18); ctx.clip();
+  ctx.fillStyle = "#000"; ctx.fillRect(P, y, W - 2 * P, CI_H + BAR);
+  if (flake) cover(ctx, flake, P, y, W - 2 * P, CI_H);
+  ctx.restore();
+  ctx.fillStyle = "#fff"; ctx.font = `900 80px ${HF}`; ctx.fillText(d.epoxy_color_name, P + 40, y + CI_H + 85);
+  ctx.font = `700 40px ${F}`; ctx.fillText(d.epoxy_color_code || "", P + 40, y + CI_H + 130);
+  return cv;
+}
+async function saveImage(d) {
+  try {
+    const cv = await renderImage(d);
+    const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = (d.order_number ? d.order_number : "order") + ".png";
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  } catch (e) { alert("Could not create image: " + e.message + "\n(Open via http://localhost:8000, not file://)"); }
+}
+$("#img").onclick = () => saveImage(getData());
+
+// Auto-format inputs
+form.scheduled_date.addEventListener("input", e => {
+  let v = e.target.value.replace(/[^\d]/g, "").slice(0, 8);
+  if (v.length > 4) v = v.slice(0, 2) + "/" + v.slice(2, 4) + "/" + v.slice(4);
+  else if (v.length > 2) v = v.slice(0, 2) + "/" + v.slice(2);
+  e.target.value = v;
+});
+
+// Date picker (opens on the current month)
+if (window.flatpickr) flatpickr(form.scheduled_date, { dateFormat: "m/d/Y", allowInput: true, disableMobile: true });
+
+// Address autocomplete (Geoapify, US only, biased toward Texas)
+const GEO_KEY = "cf83d26aef44407d895184fcffd19567";
+const acList = $("#acList");
+let acTimer, acSeq = 0;
+function acHide() { acList.classList.add("hidden"); acList.innerHTML = ""; }
+form.address.addEventListener("input", () => {
+  clearTimeout(acTimer);
+  const q = form.address.value.trim();
+  if (q.length < 3) return acHide();
+  acTimer = setTimeout(async () => {
+    const seq = ++acSeq;
+    try {
+      const url = "https://api.geoapify.com/v1/geocode/autocomplete?text=" + encodeURIComponent(q) +
+        "&filter=countrycode:us&bias=proximity:-95.37,29.76&limit=6&format=json&apiKey=" + GEO_KEY;
+      const res = await (await fetch(url, { method: "GET" })).json();
+      if (seq !== acSeq) return;
+      const items = (res.results || []).map(r => {
+        const street = r.address_line1 || r.formatted;
+        const tail = [r.city || r.town || r.village || r.county, [r.state_code, r.postcode].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+        return [street, tail].filter(Boolean).join(", ");
+      });
+      acList.innerHTML = "";
+      items.forEach(t => {
+        const d = document.createElement("div");
+        d.textContent = t;
+        d.onmousedown = e => { e.preventDefault(); form.address.value = t; acHide(); update(); };
+        acList.append(d);
+      });
+      acList.classList.toggle("hidden", !items.length);
+    } catch (e) { acHide(); }
+  }, 250);
+});
+form.address.addEventListener("blur", () => setTimeout(acHide, 150));
+
+// Resize uploaded photo before storing
+form.photos_house.addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (!f) { housePhoto = ""; return update(); }
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    const s = Math.min(1, 1200 / img.width), cv = document.createElement("canvas");
+    cv.width = img.width * s; cv.height = img.height * s;
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    housePhoto = cv.toDataURL("image/jpeg", 0.8);
+    URL.revokeObjectURL(url); update();
+  };
+  img.src = url;
+});
+
+form.addEventListener("input", update);
+form.addEventListener("change", update);
+
+// Storage (SQLite via server.py)
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
+  return r.json();
+}
+const load = () => api("/api/orders");
+
+$("#save").onclick = async () => {
+  const d = getData();
+  const missing = [["order_number", "Order number"], ["customer_name", "Customer name"], ["customer_phone", "Customer phone"], ["address", "Address"], ["garage_size", "Garage size"]]
+    .filter(([k]) => !String(d[k] ?? "").trim()).map(([, l]) => l);
+  if (missing.length) return alert("Required: " + missing.join(", "));
+  d.epoxy_color_path = (COLORS[d.epoxy_color_index] || COLORS[TBD_INDEX]).path;
+  if (housePhoto.startsWith("data:")) d.photos_house_data = housePhoto;
+  else if (!housePhoto) d.photos_house_data = "";
+  delete d.photos_house;
+  try {
+    const saved = await api("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
+    housePhoto = saved.photos_house;
+    update();
+    alert("Saved order #" + d.order_number);
+  } catch (e) { alert("Save failed: " + e.message + "\nIs server.py running?"); }
+};
+
+async function newOrder() {
+  form.reset();
+  housePhoto = "";
+  if (form.scheduled_date._flatpickr) form.scheduled_date._flatpickr.clear();
+  sel.value = TBD_INDEX;
+  update();
+  try { form.order_number.value = (await api("/api/next-order-number")).order_number; update(); } catch (e) { /* server offline */ }
+}
+
+function fillForm(d) {
+  for (const k of ["order_number", "customer_name", "customer_phone", "scheduled_date", "scheduled_time", "address", "garage_size", "square_foot"])
+    form[k].value = d[k] ?? "";
+  if (form.scheduled_date._flatpickr) form.scheduled_date._flatpickr.setDate(d.scheduled_date || null, false);
+  form.require_sanding.checked = !!d.require_sanding;
+  sel.value = d.epoxy_color_index ?? TBD_INDEX;
+  housePhoto = d.photos_house || "";
+  update();
+}
+
+// Views
+function show(view) {
+  for (const [id, v] of [["createView", "create"], ["listView", "list"], ["searchView", "search"], ["orderView", "order"]])
+    $("#" + id).classList.toggle("hidden", view !== v);
+  $("#tabCreate").classList.toggle("active", view === "create");
+  $("#tabSearch").classList.toggle("active", view === "search");
+  $("#tabView").classList.toggle("active", view === "list" || view === "order");
+  if (view === "search") { $("#sInput").value = ""; $("#sRes").classList.add("hidden"); $("#sInput").focus(); }
+}
+
+// URL routing: /create, /edit?order_number=, /search, /orders, /view?order_number=
+function go(url) { history.pushState(null, "", url); route(); }
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[data-link]");
+  if (a) { e.preventDefault(); go(a.getAttribute("href")); }
+});
+window.addEventListener("popstate", () => route());
+const orderUrl = (page, n) => `/${page}?order_number=${encodeURIComponent(n)}`;
+
+async function route() {
+  const p = location.pathname.replace(/\/+$/, "") || "/create";
+  const num = new URLSearchParams(location.search).get("order_number");
+  if (p === "/search") return show("search");
+  if (p === "/orders") { show("list"); return renderList(); }
+  if (p === "/view" || p === "/edit") {
+    let d;
+    try { d = await api("/api/orders/" + encodeURIComponent(num || "")); }
+    catch (e) { alert("Order not found: " + num); return go("/orders"); }
+    if (p === "/edit") { fillForm(d); return show("create"); }
+    $("#ovTitle").textContent = "Order #" + d.order_number;
+    $("#ovImg").onclick = () => saveImage(d);
+    $("#ovEdit").onclick = () => go(orderUrl("edit", d.order_number));
+    $("#viewCard").innerHTML = cardHTML(d);
+    return show("order");
+  }
+  newOrder();
+  show("create");
+}
+
+// Search by partial address
+let sTimer;
+$("#sInput").addEventListener("input", () => {
+  clearTimeout(sTimer);
+  sTimer = setTimeout(async () => {
+    const q = $("#sInput").value.trim().toLowerCase(), box = $("#sRes");
+    if (q.length < 3) return box.classList.add("hidden");
+    let all = [];
+    try { all = await load(); } catch (e) { /* offline */ }
+    const hits = all.filter(o => (o.address || "").toLowerCase().includes(q));
+    box.innerHTML = "";
+    if (!hits.length) box.innerHTML = "<div style='cursor:default'>No matching orders</div>";
+    hits.forEach(o => {
+      const el = document.createElement("div");
+      el.innerHTML = `${esc(o.address)}<small>#${esc(o.order_number)} · ${esc(o.customer_name)}</small>`;
+      el.onclick = () => go(orderUrl("view", o.order_number));
+      box.append(el);
+    });
+    box.classList.remove("hidden");
+  }, 150);
+});
+
+async function renderList() {
+  let all;
+  try { all = await load(); } catch (e) { $("#list").innerHTML = "<div class='item'>Cannot reach server.py</div>"; return; }
+  $("#list").innerHTML = all.length ? "" : "<div class='item'>No saved orders yet.</div>";
+  all.forEach(d => {
+    const row = document.createElement("div");
+    row.className = "item";
+    row.innerHTML = `<div><b>#${esc(d.order_number)}</b> ${esc(d.customer_name)}
+      <span>${esc(d.scheduled_date)} ${esc(d.scheduled_time)} · ${esc(d.address)}</span></div>
+      <div class="actions"><button data-a="view">View</button><button class="sec" data-a="img">Save Image</button><button class="sec" data-a="edit">Edit</button><button class="sec" data-a="del">Delete</button></div>`;
+    row.querySelector('[data-a="view"]').onclick = () => go(orderUrl("view", d.order_number));
+    row.querySelector('[data-a="img"]').onclick = () => saveImage(d);
+    row.querySelector('[data-a="edit"]').onclick = () => go(orderUrl("edit", d.order_number));
+    row.querySelector('[data-a="del"]').onclick = async () => {
+      if (confirm("Delete order #" + d.order_number + "?")) {
+        await api("/api/orders/" + encodeURIComponent(d.order_number), { method: "DELETE" });
+        renderList();
+      }
+    };
+    $("#list").append(row);
+  });
+}
+
+route();
+</script>
+</body>
+</html>
