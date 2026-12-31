@@ -19,7 +19,7 @@ default: &default
 
 development:
   <<: *default
-  database: southwest_epoxy_development
+  database: southwest_epoxy_production
 
 # Warning: The database defined as "test" will be erased and
 # re-generated from your development database when you run "rake".
