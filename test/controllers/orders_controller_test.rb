@@ -52,7 +52,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     get create_order_path
 
     assert_response :success
-    assert_select "form[data-next-order-number=?]", "2026102"
+    assert_select "form[data-next-order-number=?]", "2027001"
     assert_select "form select[name=project_status] option[selected]", text: "pending"
   end
 

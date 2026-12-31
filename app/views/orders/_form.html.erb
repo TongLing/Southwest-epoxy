@@ -1,6 +1,6 @@
 <div class="layout">
   <form id="form" autocomplete="off" data-next-order-number="<%= @next_order_number %>">
-    <label>Order Number <input name="order_number" type="text" placeholder="2026087"></label>
+    <label>Order Number <input name="order_number" type="text" placeholder="2027001"></label>
     <label>Project Status
       <%= select_tag :project_status, options_for_select(Order::PROJECT_STATUSES, @order_data ? @order_data["project_status"] : "pending"), id: nil %>
     </label>

@@ -58,14 +58,15 @@ class Api::OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_nil Order.find_by(order_number: "2026100")
   end
 
-  test "next order number continues from the highest 2026 order" do
-    get "/api/next-order-number"
-    assert_equal "2026001", response.parsed_body["order_number"]
-
+  test "next order number starts at 2027001 and ignores other numbers" do
     Order.create!(order_number: "2026082")
+    get "/api/next-order-number"
+    assert_equal "2027001", response.parsed_body["order_number"]
+
+    Order.create!(order_number: "2027001")
     Order.create!(order_number: "1")
     get "/api/next-order-number"
-    assert_equal "2026083", response.parsed_body["order_number"]
+    assert_equal "2027002", response.parsed_body["order_number"]
   end
 
   test "searches address, customer name, phone and order number regardless of case" do

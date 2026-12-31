@@ -11,8 +11,8 @@ class Order < ApplicationRecord
   CREW_SIZE = 2
 
   PHOTO_DATA_URL = %r{\Adata:(image/[\w.+-]+);base64,(.+)\z}m
-  ORDER_NUMBER_FORMAT = /\A2026\d+\z/
-  FIRST_ORDER_NUMBER = 2026001
+  ORDER_NUMBER_FORMAT = /\A2027\d+\z/
+  FIRST_ORDER_NUMBER = 2027001
 
   self.primary_key = "order_number"
 

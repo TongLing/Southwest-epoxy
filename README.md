@@ -27,7 +27,7 @@ Orders are stored in the MySQL `orders` table (`db/migrate/20261230055256_create
 | POST | `/api/orders` | Create an order, or overwrite it if the number exists. `photos_house_data` (a data URL) sets the photo, `""` removes it, and omitting it keeps the current photo. |
 | DELETE | `/api/orders/:order_number` | Delete an order. |
 | GET | `/api/orders/:order_number/photo` | Serve the house photo. |
-| GET | `/api/next-order-number` | Next number after the highest `2026…` order (starts at `2026001`). |
+| GET | `/api/next-order-number` | Next number after the highest `2027…` order (starts at `2027001`). |
 
 Orders also have these fields:
 
