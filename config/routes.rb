@@ -12,6 +12,6 @@ Rails.application.routes.draw do
     get "next-order-number", to: "orders#next_number"
     get "orders/:order_number/photo", to: "orders#photo", as: :order_photo, constraints: order_number_constraint
     post "orders/:order_number/registrations", to: "orders#register", constraints: order_number_constraint
-    resources :orders, param: :order_number, only: %i[index show create destroy], constraints: order_number_constraint
+    resources :orders, param: :order_number, only: %i[index show create], constraints: order_number_constraint
   end
 end

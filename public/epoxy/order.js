@@ -6,6 +6,7 @@
   const GEO_KEY = document.querySelector('meta[name="geoapify-key"]')?.content || "";
 
   // Stock colors in /epoxy/colors. Code and name come from the file name, e.g. F9202_CARBON_1.4.avif -> F9202 / CARBON.
+  // Only add new colors at the end: saved orders store a color's position in this list.
   const COLOR_PATHS = [
     "colors/flake/F9202_CARBON_1.4.avif",
     "colors/flake/F9309_BASALT_1.4.avif",
@@ -22,6 +23,7 @@
     "colors/metallic/silver_pearl.webp",
     "colors/flake/tbd.jpeg",
     "colors/concrete-grinding.jpeg",
+    "colors/metallic/metallic_epoxy_white_and_gray.jpeg",
   ];
   const COLORS = COLOR_PATHS.map(rel => {
     const base = rel.split("/").pop().replace(/\.[^.]+$/, "").replace(/_1\.4$/, "");
@@ -40,6 +42,7 @@
     "confirmed": ["#ede9fe", "#5b21b6"],
     "invoiced": ["#fef3c7", "#92400e"],
     "paid complete": ["#dcfce7", "#166534"],
+    "void": ["#fee2e2", "#991b1b"],
   };
   const statusOf = d => d.project_status || "pending";
 
@@ -413,12 +416,6 @@
     document.querySelectorAll("[data-save-image]").forEach(btn => btn.addEventListener("click", async () => {
       try { await saveImage(await api(`/api/orders/${enc(btn.dataset.saveImage)}`)); }
       catch (e) { alert("Order not found: " + btn.dataset.saveImage); }
-    }));
-    document.querySelectorAll("[data-delete]").forEach(btn => btn.addEventListener("click", async () => {
-      const n = btn.dataset.delete;
-      if (!confirm("Delete order #" + n + "?")) return;
-      try { await api(`/api/orders/${enc(n)}`, { method: "DELETE" }); location.reload(); }
-      catch (e) { alert("Delete failed: " + e.message); }
     }));
   }
 

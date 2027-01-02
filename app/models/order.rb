@@ -7,7 +7,7 @@ class Order < ApplicationRecord
     text_note estimate_total project_status
   ].freeze
 
-  PROJECT_STATUSES = ["pending", "estimate sent", "confirmed", "invoiced", "paid complete"].freeze
+  PROJECT_STATUSES = ["pending", "estimate sent", "confirmed", "invoiced", "paid complete", "void"].freeze
   CREW_SIZE = 2
 
   PHOTO_DATA_URL = %r{\Adata:(image/[\w.+-]+);base64,(.+)\z}m
@@ -15,6 +15,9 @@ class Order < ApplicationRecord
   FIRST_ORDER_NUMBER = 2027001
 
   self.primary_key = "order_number"
+
+  # Orders are permanent records: they are voided, never deleted.
+  before_destroy { throw :abort }
 
   validates :project_status, inclusion: { in: PROJECT_STATUSES }
   # The upper bound is what the decimal(10, 2) column can hold.

@@ -27,14 +27,14 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     %w[2026100 2026102 2026103].each { |number| assert_select "a[href=?]", order_path(number), count: 1 }
   end
 
-  test "lists orders with view, save image, edit and delete actions" do
+  test "lists orders with view, save image and edit actions but no delete" do
     get orders_path
 
     assert_response :success
     assert_select "a[href=?]", order_path("2026100"), text: "View"
     assert_select "button[data-save-image=?]", "2026100"
     assert_select "a[href=?]", edit_order_path("2026101"), text: "Edit"
-    assert_select "button[data-delete=?]", "2026101"
+    assert_select "button[data-delete]", count: 0
   end
 
   test "show page embeds the order data for the card renderer" do

@@ -139,11 +139,15 @@ class Api::OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_empty Order.find("2026100").crew
   end
 
-  test "deletes an order" do
-    post "/api/orders", params: order_params, as: :json
+  test "an order cannot be deleted, only voided" do
+    post "/api/orders", params: order_params(project_status: "confirmed"), as: :json
     delete "/api/orders/2026100"
+    assert_response :not_found
+    assert_not Order.find("2026100").destroy
 
+    post "/api/orders", params: order_params(project_status: "void"), as: :json
     assert_response :success
-    assert_nil Order.find_by(order_number: "2026100")
+    assert_equal "void", Order.find("2026100").project_status
+    assert_not Order.find("2026100").open_for_registration?
   end
 end

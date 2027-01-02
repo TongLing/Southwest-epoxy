@@ -45,11 +45,6 @@ module Api
       end
     end
 
-    def destroy
-      Order.where(order_number: params[:order_number]).delete_all
-      render json: { ok: true }
-    end
-
     def next_number
       render json: { order_number: Order.next_order_number.to_s }
     end
