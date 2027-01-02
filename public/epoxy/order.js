@@ -412,13 +412,6 @@
     });
   }
 
-  function initList() {
-    document.querySelectorAll("[data-save-image]").forEach(btn => btn.addEventListener("click", async () => {
-      try { await saveImage(await api(`/api/orders/${enc(btn.dataset.saveImage)}`)); }
-      catch (e) { alert("Order not found: " + btn.dataset.saveImage); }
-    }));
-  }
-
   function initShow(d) {
     $("#viewCard").innerHTML = cardHTML(d);
     $("#ovImg").onclick = () => saveImage(d);
@@ -493,6 +486,5 @@
   const initial = embeddedOrder();
   if (PAGE === "create") initCreate(initial);
   else if (PAGE === "search") initSearch();
-  else if (PAGE === "list") initList();
   else if (PAGE === "show") initShow(initial);
 })();

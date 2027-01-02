@@ -1,0 +1,38 @@
+<div class="item next-job">
+  <div class="job-head">
+    <strong class="next-label">Next job</strong>
+    <b>#<%= order.order_number %></b>
+    <em class="pill <%= order.project_status.parameterize %>"><%= order.project_status %></em>
+  </div>
+
+  <div class="job-body">
+    <dl class="job-details">
+      <dt>Customer</dt><dd><%= order.customer_name %></dd>
+      <dt>Date &amp; time</dt><dd><%= [order.scheduled_date, order.scheduled_time].reject(&:blank?).join(" ") %></dd>
+      <dt>Address</dt><dd><%= order.address %></dd>
+      <dt>Garage size</dt><dd><%= order.garage_size %></dd>
+    </dl>
+    <figure class="job-color">
+      <img src="/epoxy/<%= order.epoxy_color_path.presence || "colors/flake/tbd.jpeg" %>" alt="">
+      <figcaption><%= order.epoxy_color_name.presence || "TBD" %><%= " (#{order.epoxy_color_code})" if order.epoxy_color_code.present? %></figcaption>
+    </figure>
+  </div>
+
+  <p class="job-crew">
+    <% if order.crew.any? %>
+      <%= order.crew.map(&:first).to_sentence %> will go to finish the job.
+    <% elsif order.open_for_registration? %>
+      No one has registered for the job yet. Want to take this project?
+      <button type="button" class="link" data-register="<%= order.order_number %>">Click here</button>
+    <% else %>
+      No one has registered for the job yet. Registration opens once the job is confirmed.
+    <% end %>
+  </p>
+
+  <div class="actions">
+    <% if order.crew.any? && order.open_for_registration? %>
+      <button type="button" class="primary" data-register="<%= order.order_number %>">Register for job</button>
+    <% end %>
+    <%= link_to "View", order_path(order.order_number), class: "btn" %>
+  </div>
+</div>

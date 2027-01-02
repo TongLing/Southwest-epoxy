@@ -27,14 +27,35 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     %w[2026100 2026102 2026103].each { |number| assert_select "a[href=?]", order_path(number), count: 1 }
   end
 
-  test "lists orders with view, save image and edit actions but no delete" do
+  test "lists orders with a view action but no save image, edit or delete" do
     get orders_path
 
     assert_response :success
     assert_select "a[href=?]", order_path("2026100"), text: "View"
-    assert_select "button[data-save-image=?]", "2026100"
-    assert_select "a[href=?]", edit_order_path("2026101"), text: "Edit"
+    assert_select "button[data-save-image]", count: 0
+    assert_select "a[href=?]", edit_order_path("2026101"), count: 0
     assert_select "button[data-delete]", count: 0
+  end
+
+  test "next job shows its details and who will do it" do
+    travel_to Time.utc(2027, 1, 2, 18)
+
+    get orders_path
+    assert_select ".next-job dd", text: "Jane Doe"
+    assert_select ".next-job dd", text: "01/05/2027 09:00"
+    assert_select ".next-job dd", text: "2 Car Garage Epoxy"
+    assert_select ".next-job figcaption", text: "Silver (S1)"
+    assert_select ".next-job .job-crew", text: /No one has registered.*once the job is confirmed/m
+    assert_select ".next-job [data-register]", count: 0
+
+    Order.find("2026100").update!(project_status: "confirmed")
+    get orders_path
+    assert_select ".next-job .job-crew button[data-register=?]", "2026100", text: "Click here"
+
+    Order.find("2026100").update!(assign_to_name: ["Al", "Bo"], assign_to_phone_number: ["7135550001", "7135550002"])
+    get orders_path
+    assert_select ".next-job .job-crew", text: /Al and Bo will go to finish the job/
+    assert_select ".next-job [data-register]", count: 0
   end
 
   test "lists newest orders first and highlights the next job by Texas date, skipping void ones" do
@@ -116,7 +137,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     Order.find("2026100").update!(project_status: "confirmed")
 
     get orders_path
-    assert_select "button.primary[data-register=?]", "2026100"
+    assert_select "button[data-register=?]", "2026100"
     assert_select "button[data-register=?]", "2026101", count: 0
 
     Order.find("2026100").update!(assign_to_name: ["Al", "Bo"], assign_to_phone_number: ["7135550001", "7135550002"])

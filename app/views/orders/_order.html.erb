@@ -1,18 +1,18 @@
-<% next_job = @next_job_numbers.include?(order.order_number) %>
-<div class="item<%= " next-job" if next_job %>">
-  <div>
-    <% if next_job %><strong class="next-label">Next job</strong><% end %>
-    <b>#<%= order.order_number %></b>
-    <em class="pill <%= order.project_status.parameterize %>"><%= order.project_status %></em>
-    <%= order.customer_name %>
-    <span><%= [order.scheduled_date, order.scheduled_time].reject(&:blank?).join(" ") %> · <%= order.address %></span>
+<% if @next_job_numbers.include?(order.order_number) %>
+  <%= render "next_job", order: order %>
+<% else %>
+  <div class="item">
+    <div>
+      <b>#<%= order.order_number %></b>
+      <em class="pill <%= order.project_status.parameterize %>"><%= order.project_status %></em>
+      <%= order.customer_name %>
+      <span><%= [order.scheduled_date, order.scheduled_time].reject(&:blank?).join(" ") %> · <%= order.address %></span>
+    </div>
+    <div class="actions">
+      <% if order.open_for_registration? %>
+        <button type="button" class="primary" data-register="<%= order.order_number %>">Register for job</button>
+      <% end %>
+      <%= link_to "View", order_path(order.order_number), class: "btn" %>
+    </div>
   </div>
-  <div class="actions">
-    <% if order.open_for_registration? %>
-      <button type="button" class="primary" data-register="<%= order.order_number %>">Register for job</button>
-    <% end %>
-    <%= link_to "View", order_path(order.order_number), class: "btn" %>
-    <button type="button" class="sec" data-save-image="<%= order.order_number %>">Save Image</button>
-    <%= link_to "Edit", edit_order_path(order.order_number), class: "btn sec" %>
-  </div>
-</div>
+<% end %>
