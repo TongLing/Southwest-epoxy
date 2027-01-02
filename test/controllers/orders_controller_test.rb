@@ -24,7 +24,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
 
     get orders_path(past: 1)
 
-    %w[2026100 2026102 2026103].each { |number| assert_select "a[href=?]", order_path(number), count: 1 }
+    %w[2026100 2026102 2026103].each { |number| assert_select "a.btn[href=?]", order_path(number), count: 1 }
   end
 
   test "lists orders with a view action but no save image, edit or delete" do
@@ -46,6 +46,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select ".next-job dd", text: "01/05/2027 09:00"
     assert_select ".next-job dd", text: "2 Car Garage Epoxy"
     assert_select ".next-job figcaption", text: "Silver (S1)"
+    assert_select ".next-job .job-color a[href=?] img", order_path("2026100")
     assert_select ".next-job .job-crew", text: /No one has registered.*once the job is confirmed/m
     assert_select ".next-job .actions button[disabled]", text: "Register for job (opens once confirmed)"
     assert_select ".next-job [data-register]", count: 0

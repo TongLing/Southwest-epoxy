@@ -22,7 +22,9 @@
       <dt>Garage size</dt><dd><%= order.garage_size %></dd>
     </dl>
     <figure class="job-color">
-      <img src="/epoxy/<%= order.epoxy_color_path.presence || "colors/flake/tbd.jpeg" %>" alt="">
+      <%= link_to order_path(order.order_number), aria: { label: "View order ##{order.order_number}" } do %>
+        <img src="/epoxy/<%= order.epoxy_color_path.presence || "colors/flake/tbd.jpeg" %>" alt="">
+      <% end %>
       <figcaption><%= order.epoxy_color_name.presence || "TBD" %><%= " (#{order.epoxy_color_code})" if order.epoxy_color_code.present? %></figcaption>
     </figure>
   </div>
