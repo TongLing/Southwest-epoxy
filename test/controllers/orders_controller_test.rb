@@ -56,6 +56,13 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select "form select[name=project_status] option[selected]", text: "pending"
   end
 
+  test "script URL is versioned by content so browsers pick up changes" do
+    get create_order_path
+
+    digest = Digest::MD5.file(Rails.public_path.join("epoxy/order.js")).hexdigest.first(12)
+    assert_select "script[src=?]", "/epoxy/order.js?v=#{digest}"
+  end
+
   test "edit page embeds the order data for prefill and selects the current status" do
     Order.find("2026101").update!(project_status: "invoiced")
 
