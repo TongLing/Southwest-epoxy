@@ -28,6 +28,20 @@ class Order < ApplicationRecord
   # Every other order, including those without a date.
   scope :not_scheduled_in, ->(year) { where("scheduled_date IS NULL OR scheduled_date NOT LIKE ?", "%/#{year.to_i}") }
 
+  # Numbers of the orders on the earliest scheduled date from +today+ on, ignoring finished and void ones.
+  def self.next_job_numbers(today)
+    upcoming = where.not(project_status: ["paid complete", "void"]).pluck(:order_number, :scheduled_date).filter_map do |number, text|
+      month, day, year = text.to_s.match(%r{\A(\d{1,2})/(\d{1,2})/(\d{4})\z})&.captures&.map(&:to_i)
+      next unless year && Date.valid_date?(year, month, day)
+
+      date = Date.new(year, month, day)
+      [date, number] if date >= today
+    end
+    next_date = upcoming.map(&:first).min
+
+    upcoming.filter_map { |date, number| number if date == next_date }
+  end
+
   SEARCH_COLUMNS = %w[address customer_name customer_phone order_number].freeze
 
   # MySQL's LIKE already treats backslash as the escape character, which sanitize_sql_like relies on.

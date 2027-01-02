@@ -2,8 +2,10 @@ class OrdersController < ApplicationController
   layout "orders"
 
   def index
-    @orders = Order.scheduled_in(2027).order(:order_number, order_number: :desc)
-    @past_orders = Order.not_scheduled_in(2027).order(:order_number, order_number: :desc) if params[:past]
+    @orders = Order.scheduled_in(2027).order(order_number: :desc)
+    @past_orders = Order.not_scheduled_in(2027).order(order_number: :desc) if params[:past]
+    # The business runs on Texas time; the server clock is UTC.
+    @next_job_numbers = Order.next_job_numbers(Time.now.in_time_zone("America/Chicago").to_date)
   end
 
   def new

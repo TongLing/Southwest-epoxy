@@ -1,5 +1,7 @@
-<div class="item">
+<% next_job = @next_job_numbers.include?(order.order_number) %>
+<div class="item<%= " next-job" if next_job %>">
   <div>
+    <% if next_job %><strong class="next-label">Next job</strong><% end %>
     <b>#<%= order.order_number %></b>
     <em class="pill <%= order.project_status.parameterize %>"><%= order.project_status %></em>
     <%= order.customer_name %>

@@ -37,6 +37,18 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[data-delete]", count: 0
   end
 
+  test "lists newest orders first and highlights the next job by Texas date, skipping void ones" do
+    Order.create!(order_number: "2027001", scheduled_date: "01/06/2027", project_status: "void")
+
+    # 2 a.m. UTC on January 6 is still January 5 in Texas.
+    travel_to Time.utc(2027, 1, 6, 2) do
+      get orders_path
+    end
+
+    assert_equal %w[#2027001 #2026101 #2026100], css_select(".item b").map(&:text)
+    assert_equal ["#2026100"], css_select(".item.next-job b").map(&:text)
+  end
+
   test "show page embeds the order data for the card renderer" do
     get order_path("2026100")
 
