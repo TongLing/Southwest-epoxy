@@ -1,4 +1,13 @@
+<% needed = [Order::CREW_SIZE - order.crew.size, 0].max %>
 <div class="item next-job">
+  <p class="job-needed">
+    <% if needed > 0 %>
+      <%= needed %> more <%= needed == 1 ? "person" : "people" %> needed for this project.
+    <% else %>
+      No more people needed for this project.
+    <% end %>
+  </p>
+
   <div class="job-head">
     <strong class="next-label">Next job</strong>
     <b>#<%= order.order_number %></b>
@@ -30,9 +39,11 @@
   </p>
 
   <div class="actions">
-    <% if order.crew.any? && order.open_for_registration? %>
-      <button type="button" class="primary" data-register="<%= order.order_number %>">Register for job</button>
-    <% end %>
     <%= link_to "View", order_path(order.order_number), class: "btn" %>
+    <% if order.open_for_registration? %>
+      <button type="button" class="primary" data-register="<%= order.order_number %>">Register for job</button>
+    <% else %>
+      <button type="button" class="primary" disabled><%= needed > 0 ? "Register for job (opens once confirmed)" : "Crew is full" %></button>
+    <% end %>
   </div>
 </div>

@@ -44,7 +44,7 @@ The order UI is a port of the Python app in `Epoxy-orders/`:
 | `/create` | Create order form with live card preview and Save as Image |
 | `/orders/:order_number/edit` | Edit an existing order |
 | `/search` | Search all orders, past and current, by address, customer name, phone or order number |
-| `/orders` | Orders scheduled in 2027, newest order number first, with View (Save as Image and Edit are on the order detail page). The next job by scheduled date (Texas time, skipping `paid complete` and `void`) is shown as a larger highlighted card with its details, color and who registered for it. "Show past orders" adds all other orders, including undated ones. |
+| `/orders` | Orders scheduled in 2027, newest order number first, with View (Save as Image and Edit are on the order detail page). The next job by scheduled date (Texas time, skipping `paid complete` and `void`) is shown as a larger highlighted card with how many more people it needs, its details, color, who registered for it and a register button (greyed out until the job is confirmed, or when the crew is full). "Show past orders" adds all other orders, including undated ones. |
 | `/orders/:order_number` | Order detail card with Save as Image |
 
 The page scripts and styles live in `public/epoxy/` (`order.js`, `order.css`). The color swatches and house image are copies of `Epoxy-orders/colors/` and `Epoxy-orders/house-elevation.webp`. Keep them in sync if the originals change.

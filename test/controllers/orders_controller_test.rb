@@ -41,20 +41,29 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     travel_to Time.utc(2027, 1, 2, 18)
 
     get orders_path
+    assert_select ".next-job > :first-child", text: /\A\s*2 more people needed for this project\.\s*\z/
     assert_select ".next-job dd", text: "Jane Doe"
     assert_select ".next-job dd", text: "01/05/2027 09:00"
     assert_select ".next-job dd", text: "2 Car Garage Epoxy"
     assert_select ".next-job figcaption", text: "Silver (S1)"
     assert_select ".next-job .job-crew", text: /No one has registered.*once the job is confirmed/m
+    assert_select ".next-job .actions button[disabled]", text: "Register for job (opens once confirmed)"
     assert_select ".next-job [data-register]", count: 0
 
     Order.find("2026100").update!(project_status: "confirmed")
     get orders_path
     assert_select ".next-job .job-crew button[data-register=?]", "2026100", text: "Click here"
+    assert_select ".next-job .actions button[data-register=?]", "2026100", text: "Register for job"
+
+    Order.find("2026100").update!(assign_to_name: ["Al"], assign_to_phone_number: ["7135550001"])
+    get orders_path
+    assert_select ".next-job .job-needed", text: /1 more person needed/
 
     Order.find("2026100").update!(assign_to_name: ["Al", "Bo"], assign_to_phone_number: ["7135550001", "7135550002"])
     get orders_path
+    assert_select ".next-job .job-needed", text: /No more people needed/
     assert_select ".next-job .job-crew", text: /Al and Bo will go to finish the job/
+    assert_select ".next-job .actions button[disabled]", text: "Crew is full"
     assert_select ".next-job [data-register]", count: 0
   end
 

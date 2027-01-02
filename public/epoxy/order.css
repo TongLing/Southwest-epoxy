@@ -78,7 +78,9 @@ label.check { display: flex; align-items: center; gap: 8px; }
 .job-color { flex: 0 1 240px; margin: 0; }
 .job-color img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; }
 .job-color figcaption { margin-top: 4px; font-size: 13px; font-weight: 700; }
+.job-needed { margin: 0; font-size: 18px; font-weight: 800; color: #b45309; }
 .job-crew { margin: 0; font-weight: 600; }
+.list button.primary:disabled { background: #bbb; cursor: not-allowed; }
 .list button.link { padding: 0; border: 0; background: none; color: #2563eb; font: inherit; text-decoration: underline; cursor: pointer; }
 .status-form { display: flex; align-items: center; gap: 8px; }
 .list h2 { margin: 12px 0 0; font-size: 18px; }
